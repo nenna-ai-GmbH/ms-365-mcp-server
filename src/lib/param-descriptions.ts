@@ -97,7 +97,7 @@ export const SELECT_PARAM_DESCRIPTION =
 // The one-relationship limit is in Microsoft's docs but not the spec, and the array
 // schema invites passing several.
 const EXPAND_SENTENCES: readonly Sentence[] = [
-  'Navigation properties to inline, e.g. attachments on a message or event.',
+  'Navigation properties to inline, e.g. children on a drive item.',
   'Only navigation properties can be expanded: expanding a non-navigation property such as a message body fails with "Parsing OData Select and Expand failed".',
   ['Request ordinary fields with $select instead.', 'select'],
   'Some APIs accept only one relationship per request, so prefer a single value.',

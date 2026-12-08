@@ -75,6 +75,7 @@
     "method": "get",
     "toolName": "get-mail-message",
     "descriptionOverride": "Get a single Outlook email message by its message ID, including full subject, sender, recipients, body, and attachment flags. Use list-mail-messages first to obtain the message ID.",
+    "llmTip": "Never use $expand=attachments; use list-mail-attachments + get-download-url.",
     "presets": ["mail", "outlook", "personal"],
     "scopes": ["Mail.Read"]
   },
