@@ -113,6 +113,32 @@ describe('GraphClient audit metadata', () => {
     expect(result._meta).toMatchObject({ response_bytes: raw.byteLength });
   });
 
+  describe('malformed id hint', () => {
+    const graphError = (code: string) =>
+      new Response(JSON.stringify({ error: { code, message: 'Id is malformed.' } }), {
+        status: 400,
+        headers: { 'content-type': 'application/json' },
+      });
+
+    it('tells the caller to copy ids verbatim on ErrorInvalidIdMalformed', async () => {
+      fetchWithResilienceMock.mockResolvedValue(graphError('ErrorInvalidIdMalformed'));
+
+      const result = await createGraphClient().graphRequest('/me/messages/short');
+
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.content[0].text).error).toContain('character for character');
+      expect(result._meta).toMatchObject({ error_code: 'ErrorInvalidIdMalformed' });
+    });
+
+    it('adds no id hint to other Graph errors', async () => {
+      fetchWithResilienceMock.mockResolvedValue(graphError('ErrorItemNotFound'));
+
+      const result = await createGraphClient().graphRequest('/me/messages/gone');
+
+      expect(JSON.parse(result.content[0].text).error).not.toContain('character for character');
+    });
+  });
+
   describe('forceBinary', () => {
     // An OLE2 compound-document header (what a Word 97-2003 .doc starts with) plus
     // bytes that are not valid UTF-8. response.text() cannot round-trip this.
