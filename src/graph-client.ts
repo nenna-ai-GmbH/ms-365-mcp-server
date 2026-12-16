@@ -751,8 +751,15 @@ class GraphClient {
               error_code: error.graphErrorCode,
             })
           : undefined;
+      // A malformed id is nearly always one the caller retyped or spliced, so say so.
+      const idHint =
+        error instanceof GraphApiError && error.graphErrorCode === 'ErrorInvalidIdMalformed'
+          ? ' The id is damaged, not missing: it was altered, shortened or mixed with another id. Copy each id character for character from the list or search result that returned it, including any trailing "=", and never retype or rebuild one from memory.'
+          : '';
       return {
-        content: [{ type: 'text', text: JSON.stringify({ error: (error as Error).message }) }],
+        content: [
+          { type: 'text', text: JSON.stringify({ error: `${(error as Error).message}${idHint}` }) },
+        ],
         isError: true,
         ...(metadata && Object.keys(metadata).length > 0 ? { _meta: metadata } : {}),
       };
